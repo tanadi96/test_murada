@@ -1,0 +1,152 @@
+<?php
+/**
+ * Product Grid Template
+ * @var \Vendor\Module\Block\ProductGrid $block
+ */
+
+$category = $block->getCategory();
+$productCollection = $block->getProductCollection();
+$gridColumns = $block->getGridColumns();
+?>
+
+<div class="product-grid-cms-block" data-grid-columns="<?= $escaper->escapeHtmlAttr($gridColumns) ?>">
+    <!-- Block Title -->
+    <div class="block-title">
+        <h2 class="title">
+            <span><?= $escaper->escapeHtml($category->getName()) ?> Products</span>
+        </h2>
+        <p class="subtitle"><?= $escaper->escapeHtml(__('Discover our featured products')) ?></p>
+    </div>
+    
+    <!-- Products Grid -->
+    <div class="products-grid" style="--grid-columns: <?= (int)$gridColumns ?>;">
+        <?php if ($productCollection->getSize()): ?>
+            <?php foreach ($productCollection as $product): ?>
+                <div class="product-item" data-product-id="<?= (int)$product->getId() ?>">
+                    <!-- Product Image -->
+                    <div class="product-image-container">
+                        <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>" 
+                           class="product-image-link">
+                            <img src="<?= $escaper->escapeUrl($block->getProductImageUrl($product)) ?>" 
+                                 alt="<?= $escaper->escapeHtmlAttr($product->getName()) ?>"
+                                 class="product-image"
+                                 loading="lazy">
+                        </a>
+                        
+                        <?php if ($block->hasSpecialPrice($product)): ?>
+                            <div class="product-badge sale-badge">
+                                <span><?= $escaper->escapeHtml(__('Sale')) ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="product-details">
+                        <h3 class="product-name">
+                            <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>" 
+                               class="product-name-link">
+                                <?= $escaper->escapeHtml($product->getName()) ?>
+                            </a>
+                        </h3>
+                        
+                        <!-- Product Price -->
+                        <div class="product-price-container">
+                            <?php if ($block->hasSpecialPrice($product)): ?>
+                                <span class="old-price">
+                                    <?= $block->formatPrice($product->getPrice()) ?>
+                                </span>
+                                <span class="special-price">
+                                    <?= $block->formatPrice($product->getFinalPrice()) ?>
+                                </span>
+                                <?php
+                                $discount = round((($product->getPrice() - $product->getFinalPrice()) / $product->getPrice()) * 100);
+                                ?>
+                                <span class="discount-percentage">
+                                    -<?= (int)$discount ?>%
+                                </span>
+                            <?php else: ?>
+                                <span class="regular-price">
+                                    <?= $block->formatPrice($product->getFinalPrice()) ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                        
+                        <!-- Product Actions -->
+                        <div class="product-actions">
+                            <?php if ($product->isSaleable()): ?>
+                                <form data-role="tocart-form" 
+                                      data-product-sku="<?= $escaper->escapeHtmlAttr($product->getSku()) ?>" 
+                                      action="<?= $escaper->escapeUrl($block->getAddToCartUrl($product)) ?>" 
+                                      method="post"
+                                      class="add-to-cart-form">
+                                    
+                                    <input type="hidden" 
+                                           name="product" 
+                                           value="<?= (int)$product->getId() ?>">
+                                    
+                                    <input type="hidden" 
+                                           name="<?= $escaper->escapeHtmlAttr($block->getNameInLayout()) ?>" 
+                                           value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                                    
+                                    <button type="submit" 
+                                            title="<?= $escaper->escapeHtmlAttr(__('Add to Cart')) ?>" 
+                                            class="action tocart primary btn-add-to-cart"
+                                            data-product-id="<?= (int)$product->getId() ?>">
+                                        <span class="btn-text"><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                                        <span class="btn-loading" style="display: none;">
+                                            <?= $escaper->escapeHtml(__('Adding...')) ?>
+                                        </span>
+                                    </button>
+                                </form>
+                                
+                                <!-- Quick View Link (Optional) -->
+                                <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>" 
+                                   class="action view-details">
+                                    <?= $escaper->escapeHtml(__('View Details')) ?>
+                                </a>
+                                
+                            <?php else: ?>
+                                <div class="stock unavailable">
+                                    <span class="stock-label"><?= $escaper->escapeHtml(__('Out of Stock')) ?></span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            
+        <?php else: ?>
+            <!-- Empty State -->
+            <div class="message info empty">
+                <div class="empty-icon">📦</div>
+                <h3><?= $escaper->escapeHtml(__('No Products Found')) ?></h3>
+                <p><?= $escaper->escapeHtml(__('We can\'t find products matching the selection.')) ?></p>
+            </div>
+        <?php endif; ?>
+    </div>
+    
+    <!-- View All Link -->
+    <?php if ($productCollection->getSize() >= $block->getProductLimit()): ?>
+        <div class="view-all-container">
+            <a href="<?= $escaper->escapeUrl($category->getUrl()) ?>" 
+               class="action view-all">
+                <?= $escaper->escapeHtml(__('View All %1 Products', $category->getName())) ?>
+                <span class="arrow">→</span>
+            </a>
+        </div>
+    <?php endif; ?>
+</div>
+
+<!-- JavaScript for Add to Cart functionality -->
+<script type="text/x-magento-init">
+{
+    "[data-role=tocart-form]": {
+        "catalogAddToCart": {
+            "bindSubmit": true
+        }
+    },
+    ".product-grid-cms-block": {
+        "productGridBlock": {}
+    }
+}
+</script>

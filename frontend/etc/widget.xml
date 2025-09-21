@@ -1,0 +1,155 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Widget configuration for Product Grid CMS Block
+ * Allows the block to be used as a widget in Magento admin
+ */
+-->
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    
+    <widget id="product_grid_cms_block" class="Vendor\Module\Block\ProductGrid">
+        <label translate="true">Product Grid CMS Block</label>
+        <description translate="true">Display products from a specific category in a responsive grid layout</description>
+        
+        <parameters>
+            <!-- Category Selection -->
+            <parameter name="category_id" xsi:type="select" required="true" visible="true">
+                <label translate="true">Category</label>
+                <description translate="true">Select the category to display products from</description>
+                <source_model>Magento\Catalog\Model\Category\Attribute\Source\Page</source_model>
+            </parameter>
+            
+            <!-- Product Limit -->
+            <parameter name="product_limit" xsi:type="text" required="false" visible="true">
+                <label translate="true">Number of Products</label>
+                <description translate="true">Maximum number of products to display (default: 12)</description>
+                <value>12</value>
+            </parameter>
+            
+            <!-- Grid Columns -->
+            <parameter name="grid_columns" xsi:type="select" required="false" visible="true">
+                <label translate="true">Grid Columns</label>
+                <description translate="true">Number of columns in the grid (responsive)</description>
+                <options>
+                    <option name="2" value="2">
+                        <label translate="true">2 Columns</label>
+                    </option>
+                    <option name="3" value="3">
+                        <label translate="true">3 Columns</label>
+                    </option>
+                    <option name="4" value="4" selected="true">
+                        <label translate="true">4 Columns</label>
+                    </option>
+                    <option name="5" value="5">
+                        <label translate="true">5 Columns</label>
+                    </option>
+                    <option name="6" value="6">
+                        <label translate="true">6 Columns</label>
+                    </option>
+                </options>
+            </parameter>
+            
+            <!-- Show Title -->
+            <parameter name="show_title" xsi:type="select" required="false" visible="true">
+                <label translate="true">Show Category Title</label>
+                <description translate="true">Display the category name as title</description>
+                <options>
+                    <option name="1" value="1" selected="true">
+                        <label translate="true">Yes</label>
+                    </option>
+                    <option name="0" value="0">
+                        <label translate="true">No</label>
+                    </option>
+                </options>
+            </parameter>
+            
+            <!-- Custom Title -->
+            <parameter name="custom_title" xsi:type="text" required="false" visible="true">
+                <label translate="true">Custom Title</label>
+                <description translate="true">Override category name with custom title (optional)</description>
+                <depends>
+                    <parameter name="show_title" value="1" />
+                </depends>
+            </parameter>
+            
+            <!-- Show View All Link -->
+            <parameter name="show_view_all" xsi:type="select" required="false" visible="true">
+                <label translate="true">Show "View All" Link</label>
+                <description translate="true">Display link to category page</description>
+                <options>
+                    <option name="1" value="1" selected="true">
+                        <label translate="true">Yes</label>
+                    </option>
+                    <option name="0" value="0">
+                        <label translate="true">No</label>
+                    </option>
+                </options>
+            </parameter>
+            
+            <!-- Sort Order -->
+            <parameter name="sort_order" xsi:type="select" required="false" visible="true">
+                <label translate="true">Sort Products By</label>
+                <description translate="true">How to sort the products</description>
+                <options>
+                    <option name="position" value="position" selected="true">
+                        <label translate="true">Position</label>
+                    </option>
+                    <option name="name" value="name">
+                        <label translate="true">Name</label>
+                    </option>
+                    <option name="price" value="price">
+                        <label translate="true">Price</label>
+                    </option>
+                    <option name="created_at" value="created_at">
+                        <label translate="true">Newest First</label>
+                    </option>
+                </options>
+            </parameter>
+            
+            <!-- Sort Direction -->
+            <parameter name="sort_direction" xsi:type="select" required="false" visible="true">
+                <label translate="true">Sort Direction</label>
+                <description translate="true">Ascending or descending order</description>
+                <options>
+                    <option name="asc" value="asc" selected="true">
+                        <label translate="true">Ascending</label>
+                    </option>
+                    <option name="desc" value="desc">
+                        <label translate="true">Descending</label>
+                    </option>
+                </options>
+            </parameter>
+            
+            <!-- Template -->
+            <parameter name="template" xsi:type="select" required="true" visible="true">
+                <label translate="true">Template</label>
+                <description translate="true">Choose the template to use</description>
+                <options>
+                    <option name="default" value="template/product-grid.phtml" selected="true">
+                        <label translate="true">Default Grid</label>
+                    </option>
+                </options>
+            </parameter>
+        </parameters>
+        
+        <!-- Containers where widget can be placed -->
+        <containers>
+            <container name="content">
+                <template name="grid" value="default" />
+            </container>
+            <container name="content.top">
+                <template name="grid" value="default" />
+            </container>
+            <container name="content.bottom">
+                <template name="grid" value="default" />
+            </container>
+            <container name="sidebar.main">
+                <template name="grid" value="default" />
+            </container>
+            <container name="sidebar.additional">
+                <template name="grid" value="default" />
+            </container>
+        </containers>
+    </widget>
+</widgets>
